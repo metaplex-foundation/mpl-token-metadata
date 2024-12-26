@@ -169,7 +169,9 @@ fn revoke_other_delegate_v1(
                 // authority must be the owner of the token account: spl-token required the
                 // token owner to set a delegate
                 let token = unpack::<Account>(&token_info.try_borrow_data()?)?;
-                if token.owner != *ctx.accounts.authority_info.key {
+                if token.owner != *ctx.accounts.authority_info.key
+                    || token.mint != *ctx.accounts.mint_info.key
+                {
                     return Err(MetadataError::IncorrectOwner.into());
                 }
                 *ctx.accounts.authority_info.key
