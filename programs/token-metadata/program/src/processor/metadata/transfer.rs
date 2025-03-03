@@ -285,6 +285,7 @@ fn transfer_v1(program_id: &Pubkey, ctx: Context<Transfer>, args: TransferArgs) 
         }
         _ => {
             if matches!(token_standard, Some(TokenStandard::ProgrammableNonFungible)) {
+                solana_program::msg!("Invalid Authority 0");
                 return Err(MetadataError::InvalidAuthorityType.into());
             }
 
@@ -295,6 +296,7 @@ fn transfer_v1(program_id: &Pubkey, ctx: Context<Transfer>, args: TransferArgs) 
             } else if COption::from(*ctx.accounts.authority_info.key) == token.delegate {
                 token.delegated_amount
             } else {
+                solana_program::msg!("Invalid Authority 1");
                 return Err(MetadataError::InvalidAuthorityType.into());
             };
 

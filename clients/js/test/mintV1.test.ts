@@ -237,13 +237,6 @@ test('it cannot mint a token with a close authority', async (t) => {
     newAuthority: closeAuthority.publicKey,
   }).sendAndConfirm(umi);
 
-  // await createDigitalAssetWithToken(umi, {
-  //   mint: mint.publicKey,
-  //   token: publicKey(token),
-  //   tokenOwner: owner.publicKey,
-  //   tokenStandard: TokenStandard.ProgrammableNonFungible,
-  // });
-
   const result = transactionBuilder()
     .add(
       createV1(umi, {

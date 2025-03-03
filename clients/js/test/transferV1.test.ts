@@ -192,8 +192,12 @@ test('it can self-transfer a ProgrammableNonFungible with Utility Delegate', asy
     tokenStandard: TokenStandard.ProgrammableNonFungible,
   }).sendAndConfirm(umi);
 
-  // Then the asset is now owned by owner B.
-  const da = await fetchDigitalAssetWithAssociatedToken(umi, mint, owner.publicKey);
+  // Then the asset is still owned by.
+  const da = await fetchDigitalAssetWithAssociatedToken(
+    umi,
+    mint,
+    owner.publicKey
+  );
   t.like(da, <DigitalAssetWithToken>{
     mint: {
       publicKey: publicKey(mint),
@@ -233,7 +237,7 @@ test('it can transfer a ProgrammableNonFungible with Utility Delegate', async (t
     tokenStandard: TokenStandard.ProgrammableNonFungible,
   }).sendAndConfirm(umi);
 
-  // When we transfer the asset to the same owner.
+  // When we transfer the asset to owner B.
   await transferV1(umi, {
     mint,
     authority: ownerA,
@@ -243,7 +247,11 @@ test('it can transfer a ProgrammableNonFungible with Utility Delegate', async (t
   }).sendAndConfirm(umi);
 
   // Then the asset is now owned by owner B.
-  const da = await fetchDigitalAssetWithAssociatedToken(umi, mint, ownerB.publicKey);
+  const da = await fetchDigitalAssetWithAssociatedToken(
+    umi,
+    mint,
+    ownerB.publicKey
+  );
   t.like(da, <DigitalAssetWithToken>{
     mint: {
       publicKey: publicKey(mint),
