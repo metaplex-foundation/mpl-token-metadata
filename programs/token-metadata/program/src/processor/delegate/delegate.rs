@@ -74,8 +74,6 @@ pub fn delegate<'a>(
 ) -> ProgramResult {
     let context = Delegate::to_context(accounts)?;
 
-    solana_program::msg!("Delegate Args: {:?}", args);
-
     // checks if it is a TokenDelegate creation
     let delegate_args = match &args {
         // Sale
@@ -309,11 +307,6 @@ fn create_persistent_delegate_v1(
         &sysvar::instructions::ID,
     )?;
     assert_token_program_matches_package(spl_token_program_info)?;
-
-    // amount is non-zero
-    if amount == 0 {
-        return Err(MetadataError::InvalidAmount.into());
-    }
 
     // account relationships
 
