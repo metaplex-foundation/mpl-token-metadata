@@ -1,14 +1,19 @@
 import {
+  AuthorityType,
   Mint,
   Token,
+  createAssociatedToken,
+  createMint,
   fetchMint,
   fetchToken,
   findAssociatedTokenPda,
+  setAuthority,
 } from '@metaplex-foundation/mpl-toolbox';
 import {
   generateSigner,
   percentAmount,
   publicKey,
+  transactionBuilder,
 } from '@metaplex-foundation/umi';
 import test from 'ava';
 import { TokenStandard, createV1, mintV1 } from '../src';
@@ -204,4 +209,55 @@ test('it can mint a new ProgrammableNonFungible with Token-2022', async (t) => {
   if (account.exists) {
     t.is(account.owner, SPL_TOKEN_2022_PROGRAM_ID);
   }
+});
+
+test('it cannot mint a token with a close authority', async (t) => {
+  // Given a ProgrammableNonFungible that belongs to owner A.
+  const umi = await createUmi();
+  const owner = generateSigner(umi);
+  const closeAuthority = generateSigner(umi);
+  const mint = generateSigner(umi);
+
+  await createMint(umi, { mint }).sendAndConfirm(umi);
+
+  const token = findAssociatedTokenPda(umi, {
+    mint: mint.publicKey,
+    owner: owner.publicKey,
+  });
+  await createAssociatedToken(umi, {
+    mint: mint.publicKey,
+    owner: owner.publicKey,
+    ata: token,
+  }).sendAndConfirm(umi);
+
+  await setAuthority(umi, {
+    owned: token,
+    owner,
+    authorityType: AuthorityType.CloseAccount,
+    newAuthority: closeAuthority.publicKey,
+  }).sendAndConfirm(umi);
+
+  const result = transactionBuilder()
+    .add(
+      createV1(umi, {
+        mint: mint.publicKey,
+        name: 'My NFT',
+        uri: 'https://example.com',
+        sellerFeeBasisPoints: percentAmount(2.5),
+        tokenStandard: TokenStandard.ProgrammableNonFungible,
+      })
+    )
+    .add(
+      mintV1(umi, {
+        authority: umi.identity,
+        mint: mint.publicKey,
+        token,
+        tokenOwner: owner.publicKey,
+        amount: 1,
+        tokenStandard: TokenStandard.ProgrammableNonFungible,
+      })
+    )
+    .sendAndConfirm(umi);
+
+  await t.throwsAsync(result, { name: 'InvalidCloseAuthority' });
 });

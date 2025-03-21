@@ -1,3 +1,4 @@
+use mpl_utils::token::SPL_TOKEN_PROGRAM_IDS;
 use solana_program::{
     account_info::{next_account_info, AccountInfo},
     entrypoint::ProgramResult,
@@ -6,7 +7,8 @@ use solana_program::{
 
 use crate::{
     assertions::{
-        assert_derivation, assert_owned_by, metadata::assert_update_authority_is_correct,
+        assert_derivation, assert_owned_by, assert_owner_in,
+        metadata::assert_update_authority_is_correct,
     },
     error::MetadataError,
     state::{Metadata, TokenMetadataAccount, EDITION, PREFIX},
@@ -19,6 +21,9 @@ pub fn process_set_token_standard(program_id: &Pubkey, accounts: &[AccountInfo])
     let metadata_account_info = next_account_info(account_info_iter)?;
     let update_authority_account_info = next_account_info(account_info_iter)?;
     let mint_account_info = next_account_info(account_info_iter)?;
+
+    // Owned by the token program.
+    assert_owner_in(mint_account_info, &SPL_TOKEN_PROGRAM_IDS)?;
 
     // Owned by token-metadata program.
     assert_owned_by(metadata_account_info, program_id)?;

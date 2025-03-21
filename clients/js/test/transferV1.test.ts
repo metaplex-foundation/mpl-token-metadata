@@ -5,6 +5,7 @@ import {
   DigitalAssetWithToken,
   TokenStandard,
   TokenState,
+  delegateUtilityV1,
   fetchDigitalAssetWithAssociatedToken,
   transferV1,
 } from '../src';
@@ -160,5 +161,112 @@ FUNGIBLE_TOKEN_STANDARDS.forEach((tokenStandard) => {
       mint: { publicKey: publicKey(mint), supply: 42n },
       token: { owner: publicKey(ownerB), amount: 10n },
     });
+  });
+});
+
+test('it can self-transfer a ProgrammableNonFungible with Utility Delegate', async (t) => {
+  // Given a ProgrammableNonFungible that belongs to owner A.
+  const umi = await createUmi();
+  const owner = generateSigner(umi);
+  const delegate = generateSigner(umi);
+
+  const { publicKey: mint } = await createDigitalAssetWithToken(umi, {
+    tokenOwner: owner.publicKey,
+    tokenStandard: TokenStandard.ProgrammableNonFungible,
+  });
+
+  await delegateUtilityV1(umi, {
+    delegate: delegate.publicKey,
+    authority: owner,
+    tokenOwner: owner.publicKey,
+    mint,
+    tokenStandard: TokenStandard.ProgrammableNonFungible,
+  }).sendAndConfirm(umi);
+
+  // When we transfer the asset to the same owner.
+  await transferV1(umi, {
+    mint,
+    authority: owner,
+    tokenOwner: owner.publicKey,
+    destinationOwner: owner.publicKey,
+    tokenStandard: TokenStandard.ProgrammableNonFungible,
+  }).sendAndConfirm(umi);
+
+  // Then the asset is still owned by.
+  const da = await fetchDigitalAssetWithAssociatedToken(
+    umi,
+    mint,
+    owner.publicKey
+  );
+  t.like(da, <DigitalAssetWithToken>{
+    mint: {
+      publicKey: publicKey(mint),
+      supply: 1n,
+    },
+    token: {
+      publicKey: findAssociatedTokenPda(umi, {
+        mint,
+        owner: owner.publicKey,
+      })[0],
+      owner: owner.publicKey,
+      amount: 1n,
+    },
+    tokenRecord: {
+      state: TokenState.Unlocked,
+    },
+  });
+});
+
+test('it can transfer a ProgrammableNonFungible with Utility Delegate', async (t) => {
+  // Given a ProgrammableNonFungible that belongs to owner A.
+  const umi = await createUmi();
+  const ownerA = generateSigner(umi);
+  const ownerB = generateSigner(umi);
+  const delegate = generateSigner(umi);
+
+  const { publicKey: mint } = await createDigitalAssetWithToken(umi, {
+    tokenOwner: ownerA.publicKey,
+    tokenStandard: TokenStandard.ProgrammableNonFungible,
+  });
+
+  await delegateUtilityV1(umi, {
+    delegate: delegate.publicKey,
+    authority: ownerA,
+    tokenOwner: ownerA.publicKey,
+    mint,
+    tokenStandard: TokenStandard.ProgrammableNonFungible,
+  }).sendAndConfirm(umi);
+
+  // When we transfer the asset to owner B.
+  await transferV1(umi, {
+    mint,
+    authority: ownerA,
+    tokenOwner: ownerA.publicKey,
+    destinationOwner: ownerB.publicKey,
+    tokenStandard: TokenStandard.ProgrammableNonFungible,
+  }).sendAndConfirm(umi);
+
+  // Then the asset is now owned by owner B.
+  const da = await fetchDigitalAssetWithAssociatedToken(
+    umi,
+    mint,
+    ownerB.publicKey
+  );
+  t.like(da, <DigitalAssetWithToken>{
+    mint: {
+      publicKey: publicKey(mint),
+      supply: 1n,
+    },
+    token: {
+      publicKey: findAssociatedTokenPda(umi, {
+        mint,
+        owner: ownerB.publicKey,
+      })[0],
+      owner: ownerB.publicKey,
+      amount: 1n,
+    },
+    tokenRecord: {
+      state: TokenState.Unlocked,
+    },
   });
 });

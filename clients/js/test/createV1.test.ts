@@ -387,6 +387,29 @@ test('it cannot create a programmableNonFungible from an existing mint with supp
   await t.throwsAsync(promise, { name: 'MintSupplyMustBeZero' });
 });
 
+test('it cannot create a programmableNonFungibleEdition', async (t) => {
+  // Given an existing mint account with a supply greater than zero.
+  const umi = await createUmi();
+  const mint = generateSigner(umi);
+  await createMintWithAssociatedToken(umi, {
+    mint,
+    owner: umi.identity.publicKey,
+    amount: 1n,
+  }).sendAndConfirm(umi);
+
+  // When we try to create a new ProgrammableNonFungible at this address.
+  const promise = createV1(umi, {
+    mint: mint.publicKey,
+    tokenStandard: TokenStandard.ProgrammableNonFungibleEdition,
+    name: 'My NFT',
+    uri: 'https://example.com/my-nft.json',
+    sellerFeeBasisPoints: percentAmount(5.5),
+  }).sendAndConfirm(umi);
+
+  // Then we expect a program error.
+  await t.throwsAsync(promise, { name: 'InvalidTokenStandard' });
+});
+
 test('an explicit payer can be used for storage fees', async (t) => {
   // Given a new mint Signer and an explicit payer.
   const umi = await createUmi();
