@@ -1,3 +1,5 @@
+use crate::assertions::assert_derivation_with_bump;
+
 use super::*;
 
 pub(crate) struct BurnNonFungibleArgs {
@@ -50,7 +52,14 @@ pub(crate) fn burn_nonfungible(ctx: &Context<Burn>, args: BurnNonFungibleArgs) -
     ]);
 
     let bump = match args.metadata.edition_nonce {
-        Some(bump) => Ok(bump),
+        Some(bump) => {
+            assert_derivation_with_bump(
+                &crate::ID,
+                edition_info,
+                &[edition_info_path, vec![&[bump]]].concat(),
+            )?;
+            Ok(bump)
+        }
         None => assert_derivation(&crate::ID, edition_info, &edition_info_path),
     }?;
 
