@@ -214,7 +214,7 @@ fn create_other_delegate_v1(
             // authority must match update authority
             assert_update_authority_is_correct(&metadata, ctx.accounts.authority_info)?;
         }
-        DelegateScenario::Holder(_) => {
+        DelegateScenario::Holder(role) => {
             // retrieving required optional account
             let token_info = match ctx.accounts.token_info {
                 Some(token_info) => token_info,
@@ -233,6 +233,21 @@ fn create_other_delegate_v1(
                 token_info,
                 1,
             )?;
+
+            // Checks for different roles.
+            match role {
+                HolderDelegateRole::PrintDelegate => {
+                    // Checks that the token standard is Fungible.
+                    if !matches!(
+                        metadata.token_standard,
+                        Some(TokenStandard::NonFungible)
+                            | Some(TokenStandard::ProgrammableNonFungible)
+                            | None
+                    ) {
+                        return Err(MetadataError::InvalidTokenStandard.into());
+                    }
+                }
+            }
         }
         _ => return Err(MetadataError::InvalidDelegateRole.into()),
     }
