@@ -48,7 +48,7 @@ test('it cannot change the token standard of a ProgrammableNonFungible', async (
 });
 
 test('it can turn a FungibleAsset into a NonFungible', async (t) => {
-  // Given a created ProgrammableNonFungible.
+  // Given a created FungibleAsset.
   const umi = await createUmi();
   const mint = generateSigner(umi);
   await createV1(umi, {
@@ -123,7 +123,7 @@ test('it can turn a FungibleAsset into a NonFungible', async (t) => {
 });
 
 test('it cannot turn a FungibleAsset with a supply great than 1 into a NonFungible', async (t) => {
-  // Given a created ProgrammableNonFungible.
+  // Given a created FungibleAsset.
   const umi = await createUmi();
   const mint = generateSigner(umi);
   await createV1(umi, {

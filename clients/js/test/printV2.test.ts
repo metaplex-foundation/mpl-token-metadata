@@ -756,7 +756,7 @@ test('it cannot delegate the authority to print a new edition of a Fungible', as
   const result = delegatePrintDelegateV1(umi, {
     delegate: delegate.publicKey,
     mint: originalMint.publicKey,
-    tokenStandard: TokenStandard.NonFungible,
+    tokenStandard: TokenStandard.Fungible,
     token: digitalAssetWithToken.token.publicKey,
     authority: originalOwner,
     delegateRecord: holderDelegateRecord[0],
