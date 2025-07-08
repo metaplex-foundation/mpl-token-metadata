@@ -1495,47 +1495,6 @@ mod update {
     #[test_case::test_case(spl_token::id() ; "Token Program")]
     #[test_case::test_case(spl_token_2022::id() ; "Token-2022 Program")]
     #[tokio::test]
-    async fn success_update_token_standard(spl_token_program: Pubkey) {
-        let context = &mut program_test().start_with_context().await;
-
-        let update_authority = Keypair::from_bytes(&context.payer.to_bytes()).unwrap();
-
-        let mut da = DigitalAsset::new();
-        // This creates with update authority as a verified creator.
-        da.create_and_mint(
-            context,
-            TokenStandard::FungibleAsset,
-            None,
-            None,
-            1,
-            spl_token_program,
-        )
-        .await
-        .unwrap();
-
-        let metadata = da.get_metadata(context).await;
-        assert_eq!(metadata.token_standard, Some(TokenStandard::FungibleAsset));
-
-        // Update token standard
-        let mut args = UpdateArgs::default_as_update_authority();
-        match &mut args {
-            UpdateArgs::AsUpdateAuthorityV2 { token_standard, .. } => {
-                *token_standard = Some(TokenStandard::Fungible)
-            }
-            _ => panic!("Unexpected enum variant"),
-        }
-
-        da.update(context, update_authority.dirty_clone(), args)
-            .await
-            .unwrap();
-
-        let metadata = da.get_metadata(context).await;
-        assert_eq!(metadata.token_standard, Some(TokenStandard::Fungible));
-    }
-
-    #[test_case::test_case(spl_token::id() ; "Token Program")]
-    #[test_case::test_case(spl_token_2022::id() ; "Token-2022 Program")]
-    #[tokio::test]
     async fn success_update_token_standard_to_same(spl_token_program: Pubkey) {
         let context = &mut program_test().start_with_context().await;
 

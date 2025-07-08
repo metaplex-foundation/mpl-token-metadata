@@ -2,9 +2,9 @@ name: Main
 
 on:
   push:
-    branches: [main, fixed-fee]
+    branches: [main, fixed-fee, immutability]
   pull_request:
-    branches: [main, fixed-fee]
+    branches: [main, fixed-fee, immutability]
 
 env:
   CACHE: true
