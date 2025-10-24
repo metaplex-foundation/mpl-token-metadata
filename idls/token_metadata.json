@@ -7967,6 +7967,11 @@
       "code": 202,
       "name": "ConditionsForClosingNotMet",
       "msg": "Conditions for closing not met"
+    },
+    {
+      "code": 203,
+      "name": "MasterEditionIsNotMutable",
+      "msg": "Master edition is not mutable"
     }
   ],
   "metadata": {

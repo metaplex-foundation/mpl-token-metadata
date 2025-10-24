@@ -1,6 +1,7 @@
 use mpl_utils::{assert_signer, create_or_allocate_account_raw};
 use solana_program::{
     account_info::AccountInfo, entrypoint::ProgramResult, program::invoke, pubkey::Pubkey,
+    system_program,
 };
 use spl_token_2022::instruction::approve;
 
@@ -71,6 +72,9 @@ pub fn process_approve_use_authority(
         &[bump_seed],
     ];
     process_use_authority_validation(use_authority_record_info.data_len(), true)?;
+    if system_account_info.key != &system_program::ID {
+        return Err(MetadataError::InvalidSystemProgram.into());
+    }
     create_or_allocate_account_raw(
         *program_id,
         use_authority_record_info,

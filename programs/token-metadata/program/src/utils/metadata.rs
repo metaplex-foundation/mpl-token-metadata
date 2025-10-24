@@ -4,7 +4,7 @@ use mpl_utils::{
     token::{get_mint_authority, SPL_TOKEN_PROGRAM_IDS},
 };
 use solana_program::{
-    account_info::AccountInfo, entrypoint::ProgramResult, program_option::COption, pubkey::Pubkey,
+    account_info::AccountInfo, entrypoint::ProgramResult, pubkey::Pubkey, system_program,
 };
 
 use super::{compression::is_decompression, *};
@@ -81,6 +81,10 @@ pub fn process_create_metadata_accounts_logic(
 
     if metadata_account_info.key != &metadata_key {
         return Err(MetadataError::InvalidMetadataKey.into());
+    }
+
+    if system_account_info.key != &system_program::ID {
+        return Err(MetadataError::InvalidSystemProgram.into());
     }
 
     create_or_allocate_account_raw(

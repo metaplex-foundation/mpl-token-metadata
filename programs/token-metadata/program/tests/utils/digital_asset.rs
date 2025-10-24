@@ -694,6 +694,7 @@ impl DigitalAsset {
             | DelegateArgs::LockedTransferV1 { .. } => {
                 let (token_record, _) =
                     find_token_record_account(&self.mint.pubkey(), &self.token.unwrap());
+                println!("token_record: {:?}", token_record);
                 builder.token_record(token_record);
                 delegate_or_token_record = Some(token_record);
             }
@@ -801,6 +802,7 @@ impl DigitalAsset {
         let compute_ix = ComputeBudgetInstruction::set_compute_unit_limit(400_000);
 
         let delegate_ix = builder.build(args.clone()).unwrap().instruction();
+        println!("delegate_ix: {:?}", delegate_ix);
 
         let tx = Transaction::new_signed_with_payer(
             &[compute_ix, delegate_ix],
