@@ -60,6 +60,15 @@ pub fn process_utilize(
     if metadata.uses.is_none() {
         return Err(MetadataError::Unusable.into());
     }
+    if !matches!(
+        metadata.token_standard,
+        Some(TokenStandard::NonFungible)
+            | Some(TokenStandard::ProgrammableNonFungible)
+            | Some(TokenStandard::NonFungibleEdition)
+            | Some(TokenStandard::ProgrammableNonFungibleEdition)
+    ) {
+        return Err(MetadataError::InvalidTokenStandard.into());
+    }
     if *token_program_account_info.key != SPL_TOKEN_ID {
         return Err(MetadataError::InvalidTokenProgram.into());
     }
