@@ -92,7 +92,7 @@ pub fn process_approve_use_authority(
         USE_AUTHORITY_RECORD_SIZE,
         use_authority_seeds,
     )?;
-    if number_of_uses != 0 && number_of_uses > metadata_uses.remaining {
+    if number_of_uses == 0 || number_of_uses > metadata_uses.remaining {
         return Err(MetadataError::NotEnoughUses.into());
     }
     if metadata_uses.use_method == UseMethod::Burn {
