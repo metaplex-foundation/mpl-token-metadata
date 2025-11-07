@@ -47,10 +47,6 @@ pub fn process_convert_master_edition_v1_to_v2(
     }
 
     let len = master_edition_info.data_len();
-    let fee_flag = master_edition_info.data.borrow()[len - MASTER_EDITION_FEE_FLAG_OFFSET];
-    let token_standard_flag =
-        master_edition_info.data.borrow()[len - MASTER_EDITION_TOKEN_STANDARD_OFFSET];
-
     borsh::to_writer(
         &mut master_edition_info.try_borrow_mut_data()?[..],
         &MasterEditionV2 {
@@ -61,8 +57,8 @@ pub fn process_convert_master_edition_v1_to_v2(
     )?;
 
     let mut master_edition_info_data = master_edition_info.try_borrow_mut_data()?;
-    master_edition_info_data[len - MASTER_EDITION_FEE_FLAG_OFFSET] = fee_flag;
-    master_edition_info_data[len - MASTER_EDITION_TOKEN_STANDARD_OFFSET] = token_standard_flag;
+    master_edition_info_data[len - MASTER_EDITION_FEE_FLAG_OFFSET] = 0;
+    master_edition_info_data[len - MASTER_EDITION_TOKEN_STANDARD_OFFSET] = 0;
 
     Ok(())
 }

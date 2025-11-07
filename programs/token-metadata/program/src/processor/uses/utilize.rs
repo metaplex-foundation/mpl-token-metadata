@@ -84,7 +84,7 @@ pub fn process_utilize(
     let mut metadata = Metadata::from_account_info(metadata_info)?;
     let metadata_uses = metadata.uses.unwrap();
     let must_burn = metadata_uses.use_method == UseMethod::Burn;
-    if number_of_uses != 0
+    if number_of_uses == 0
         && (number_of_uses > metadata_uses.total || number_of_uses > metadata_uses.remaining)
     {
         return Err(MetadataError::NotEnoughUses.into());
