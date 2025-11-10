@@ -170,6 +170,28 @@ impl Metadata {
         Ok(())
     }
 
+    pub async fn set_token_standard(
+        &self,
+        context: &mut ProgramTestContext,
+    ) -> Result<(), BanksClientError> {
+        let tx = Transaction::new_signed_with_payer(
+            &[instruction::set_token_standard(
+                ID,
+                self.pubkey,
+                context.payer.pubkey(),
+                self.mint.pubkey(),
+                None,
+            )],
+            Some(&context.payer.pubkey()),
+            &[&context.payer],
+            context.last_blockhash,
+        );
+
+        context.banks_client.process_transaction(tx).await?;
+
+        Ok(())
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub async fn create_fungible_v3(
         &self,

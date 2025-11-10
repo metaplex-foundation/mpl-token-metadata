@@ -14,7 +14,7 @@ use crate::{
     },
     error::MetadataError,
     processor::all_account_infos,
-    state::{Key, Metadata, TokenMetadataAccount, UseAuthorityRecord, UseMethod},
+    state::{Key, Metadata, TokenMetadataAccount, TokenStandard, UseAuthorityRecord, UseMethod},
     utils::{close_program_account, SPL_TOKEN_ID},
 };
 
@@ -36,6 +36,15 @@ pub fn process_revoke_use_authority(
     let metadata = Metadata::from_account_info(metadata_info)?;
     if metadata.uses.is_none() {
         return Err(MetadataError::Unusable.into());
+    }
+    if !matches!(
+        metadata.token_standard,
+        Some(TokenStandard::NonFungible)
+            | Some(TokenStandard::ProgrammableNonFungible)
+            | Some(TokenStandard::NonFungibleEdition)
+            | Some(TokenStandard::ProgrammableNonFungibleEdition)
+    ) {
+        return Err(MetadataError::InvalidTokenStandard.into());
     }
     if *token_program_account_info.key != SPL_TOKEN_ID {
         return Err(MetadataError::InvalidTokenProgram.into());

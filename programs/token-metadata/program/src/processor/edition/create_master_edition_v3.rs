@@ -1,5 +1,7 @@
 use mpl_utils::create_or_allocate_account_raw;
-use solana_program::{account_info::AccountInfo, entrypoint::ProgramResult, pubkey::Pubkey};
+use solana_program::{
+    account_info::AccountInfo, entrypoint::ProgramResult, pubkey::Pubkey, system_program,
+};
 use spl_token_2022::state::Mint;
 
 use crate::{
@@ -61,6 +63,10 @@ pub fn process_create_master_edition(
         return Err(MetadataError::EditionMintDecimalsShouldBeZero.into());
     }
 
+    if system_account_info.key != &system_program::ID {
+        return Err(MetadataError::InvalidSystemProgram.into());
+    }
+
     assert_update_authority_is_correct(&metadata, update_authority_info)?;
 
     if mint.supply != 1 {
@@ -100,6 +106,8 @@ pub fn process_create_master_edition(
             &mut metadata_account_info.try_borrow_mut_data()?[..],
             &metadata_mut,
         )?;
+    } else {
+        return Err(MetadataError::MasterEditionIsNotMutable.into());
     }
 
     // While you can't mint any more of your master record, you can

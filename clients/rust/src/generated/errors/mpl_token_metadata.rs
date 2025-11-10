@@ -619,6 +619,9 @@ pub enum MplTokenMetadataError {
     /// 202 (0xCA) - Conditions for closing not met
     #[error("Conditions for closing not met")]
     ConditionsForClosingNotMet,
+    /// 203 (0xCB) - Master edition is not mutable
+    #[error("Master edition is not mutable")]
+    MasterEditionIsNotMutable,
 }
 
 impl solana_program::program_error::PrintProgramError for MplTokenMetadataError {

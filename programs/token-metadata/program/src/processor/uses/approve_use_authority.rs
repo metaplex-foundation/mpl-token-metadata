@@ -1,6 +1,7 @@
 use mpl_utils::{assert_signer, create_or_allocate_account_raw};
 use solana_program::{
     account_info::AccountInfo, entrypoint::ProgramResult, program::invoke, pubkey::Pubkey,
+    system_program,
 };
 use spl_token_2022::instruction::approve;
 
@@ -12,8 +13,8 @@ use crate::{
     error::MetadataError,
     processor::all_account_infos,
     state::{
-        Key, Metadata, TokenMetadataAccount, UseAuthorityRecord, UseMethod, PREFIX, USER,
-        USE_AUTHORITY_RECORD_SIZE,
+        Key, Metadata, TokenMetadataAccount, TokenStandard, UseAuthorityRecord, UseMethod, PREFIX,
+        USER, USE_AUTHORITY_RECORD_SIZE,
     },
     utils::SPL_TOKEN_ID,
 };
@@ -41,6 +42,15 @@ pub fn process_approve_use_authority(
 
     if metadata.uses.is_none() {
         return Err(MetadataError::Unusable.into());
+    }
+    if !matches!(
+        metadata.token_standard,
+        Some(TokenStandard::NonFungible)
+            | Some(TokenStandard::ProgrammableNonFungible)
+            | Some(TokenStandard::NonFungibleEdition)
+            | Some(TokenStandard::ProgrammableNonFungibleEdition)
+    ) {
+        return Err(MetadataError::InvalidTokenStandard.into());
     }
     if *token_program_account_info.key != SPL_TOKEN_ID {
         return Err(MetadataError::InvalidTokenProgram.into());
@@ -71,6 +81,9 @@ pub fn process_approve_use_authority(
         &[bump_seed],
     ];
     process_use_authority_validation(use_authority_record_info.data_len(), true)?;
+    if system_account_info.key != &system_program::ID {
+        return Err(MetadataError::InvalidSystemProgram.into());
+    }
     create_or_allocate_account_raw(
         *program_id,
         use_authority_record_info,
@@ -79,7 +92,7 @@ pub fn process_approve_use_authority(
         USE_AUTHORITY_RECORD_SIZE,
         use_authority_seeds,
     )?;
-    if number_of_uses > metadata_uses.remaining {
+    if number_of_uses == 0 || number_of_uses > metadata_uses.remaining {
         return Err(MetadataError::NotEnoughUses.into());
     }
     if metadata_uses.use_method == UseMethod::Burn {

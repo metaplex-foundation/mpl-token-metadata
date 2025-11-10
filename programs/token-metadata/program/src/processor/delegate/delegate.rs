@@ -311,8 +311,8 @@ fn create_persistent_delegate_v1(
     // ownership
 
     assert_owned_by(ctx.accounts.metadata_info, program_id)?;
-    assert_owner_in(ctx.accounts.mint_info, &SPL_TOKEN_PROGRAM_IDS)?;
-    assert_owner_in(token_info, &SPL_TOKEN_PROGRAM_IDS)?;
+    assert_owned_by(ctx.accounts.mint_info, spl_token_program_info.key)?;
+    assert_owned_by(token_info, spl_token_program_info.key)?;
 
     // key match
 

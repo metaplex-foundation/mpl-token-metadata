@@ -1,5 +1,7 @@
 use mpl_utils::{assert_signer, create_or_allocate_account_raw};
-use solana_program::{account_info::AccountInfo, entrypoint::ProgramResult, pubkey::Pubkey};
+use solana_program::{
+    account_info::AccountInfo, entrypoint::ProgramResult, pubkey::Pubkey, system_program,
+};
 
 use crate::{
     assertions::{assert_derivation, assert_owned_by},
@@ -37,6 +39,9 @@ pub fn process_approve_collection_authority(
     }
     if metadata.mint != *mint_info.key {
         return Err(MetadataError::MintMismatch.into());
+    }
+    if system_account_info.key != &system_program::ID {
+        return Err(MetadataError::InvalidSystemProgram.into());
     }
     let collection_authority_info_empty = collection_authority_record.try_data_is_empty()?;
     if !collection_authority_info_empty {

@@ -52,6 +52,9 @@ mod uses {
             .await
             .unwrap();
 
+        let test_me = MasterEditionV2::new(&test_metadata);
+        test_me.create_v3(&mut context, Some(0)).await.unwrap();
+
         let ix = token_metadata::instruction::utilize(
             token_metadata::ID,
             test_metadata.pubkey,
@@ -112,6 +115,9 @@ mod uses {
             .await
             .unwrap();
 
+        let test_me = MasterEditionV2::new(&test_metadata);
+        test_me.create_v3(&mut context, Some(0)).await.unwrap();
+
         let ix = token_metadata::instruction::utilize(
             token_metadata::ID,
             test_metadata.pubkey,
@@ -167,6 +173,9 @@ mod uses {
             )
             .await
             .unwrap();
+
+        let test_me = MasterEditionV2::new(&test_metadata);
+        test_me.create_v3(&mut context, Some(0)).await.unwrap();
 
         let ix = token_metadata::instruction::utilize(
             token_metadata::ID,
@@ -224,6 +233,9 @@ mod uses {
             )
             .await
             .unwrap();
+
+        let test_me = MasterEditionV2::new(&test_metadata);
+        test_me.create_v3(&mut context, Some(0)).await.unwrap();
 
         let (record, _) =
             find_use_authority_account(&test_metadata.mint.pubkey(), &use_authority.pubkey());
@@ -310,6 +322,9 @@ mod uses {
             )
             .await
             .unwrap();
+
+        let test_me = MasterEditionV2::new(&test_metadata);
+        test_me.create_v3(&mut context, Some(0)).await.unwrap();
 
         let (record, _) =
             find_use_authority_account(&test_metadata.mint.pubkey(), &use_authority.pubkey());
@@ -443,6 +458,10 @@ mod uses {
             )
             .await
             .unwrap();
+
+        let test_me = MasterEditionV2::new(&test_meta);
+        test_me.create_v3(&mut context, Some(0)).await.unwrap();
+
         airdrop(&mut context, &use_authority.pubkey(), 10_000_000_000)
             .await
             .unwrap();
@@ -535,6 +554,9 @@ mod uses {
             )
             .await
             .unwrap();
+
+        let test_me = MasterEditionV2::new(&test_meta);
+        test_me.create_v3(&mut context, Some(0)).await.unwrap();
 
         airdrop(&mut context, &test_meta.token.pubkey(), 10_000_000_000)
             .await

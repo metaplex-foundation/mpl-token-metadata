@@ -369,6 +369,7 @@ fn incompatible_accounts(
                 if matches!(
                     metadata.token_standard,
                     Some(TokenStandard::ProgrammableNonFungible)
+                        | Some(TokenStandard::ProgrammableNonFungibleEdition)
                 ) {
                     return Ok(true);
                 }
