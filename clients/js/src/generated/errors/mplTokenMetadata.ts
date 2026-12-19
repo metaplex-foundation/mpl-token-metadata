@@ -2984,6 +2984,19 @@ nameToErrorMap.set(
   ConditionsForClosingNotMetError
 );
 
+/** MasterEditionIsNotMutable: Master edition is not mutable */
+export class MasterEditionIsNotMutableError extends ProgramError {
+  override readonly name: string = 'MasterEditionIsNotMutable';
+
+  readonly code: number = 0xcb; // 203
+
+  constructor(program: Program, cause?: Error) {
+    super('Master edition is not mutable', program, cause);
+  }
+}
+codeToErrorMap.set(0xcb, MasterEditionIsNotMutableError);
+nameToErrorMap.set('MasterEditionIsNotMutable', MasterEditionIsNotMutableError);
+
 /**
  * Attempts to resolve a custom program error from the provided error code.
  * @category Errors

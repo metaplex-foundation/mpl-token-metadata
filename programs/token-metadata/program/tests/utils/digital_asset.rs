@@ -31,17 +31,16 @@ use token_metadata::{
     state::{
         AssetData, Collection, CollectionDetails, Creator, MasterEditionV2, Metadata, PrintSupply,
         ProgrammableConfig, TokenDelegateRole, TokenMetadataAccount, TokenRecord, TokenStandard,
-        EDITION, EDITION_MARKER_BIT_SIZE, FEE_FLAG_SET, METADATA_FEE_FLAG_OFFSET, PREFIX,
+        CREATE_FEE, EDITION, EDITION_MARKER_BIT_SIZE, FEE_FLAG_SET, METADATA_FEE_FLAG_OFFSET,
+        PREFIX,
     },
     utils::unpack,
     ID,
 };
 
-use crate::{upsize_edition, SOLANA_CREATE_FEE};
-
 use super::{
-    airdrop, create_mint, create_token_account, get_account, mint_tokens, upsize_master_edition,
-    upsize_metadata,
+    airdrop, create_mint, create_token_account, get_account, mint_tokens, upsize_edition,
+    upsize_master_edition, upsize_metadata,
 };
 
 pub const DEFAULT_NAME: &str = "Digital Asset";
@@ -695,6 +694,7 @@ impl DigitalAsset {
             | DelegateArgs::LockedTransferV1 { .. } => {
                 let (token_record, _) =
                     find_token_record_account(&self.mint.pubkey(), &self.token.unwrap());
+                println!("token_record: {:?}", token_record);
                 builder.token_record(token_record);
                 delegate_or_token_record = Some(token_record);
             }
@@ -802,6 +802,7 @@ impl DigitalAsset {
         let compute_ix = ComputeBudgetInstruction::set_compute_unit_limit(400_000);
 
         let delegate_ix = builder.build(args.clone()).unwrap().instruction();
+        println!("delegate_ix: {:?}", delegate_ix);
 
         let tx = Transaction::new_signed_with_payer(
             &[compute_ix, delegate_ix],
@@ -1493,7 +1494,7 @@ impl DigitalAsset {
         let rent = context.banks_client.get_rent().await.unwrap();
         let rent_exempt = rent.minimum_balance(account.data.len());
 
-        let expected_lamports = rent_exempt + SOLANA_CREATE_FEE;
+        let expected_lamports = rent_exempt + CREATE_FEE;
 
         assert_eq!(account.lamports, expected_lamports);
         let last_byte = account.data.len() - METADATA_FEE_FLAG_OFFSET;

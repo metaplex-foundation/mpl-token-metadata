@@ -335,11 +335,11 @@ fn check_desired_token_standard(
     desired_token_standard: TokenStandard,
 ) -> ProgramResult {
     match (existing_or_inferred_token_std, desired_token_standard) {
-        (
-            TokenStandard::Fungible | TokenStandard::FungibleAsset,
-            TokenStandard::Fungible | TokenStandard::FungibleAsset,
-        ) => Ok(()),
-        (existing, desired) if existing == desired => Ok(()),
+        (existing_or_inferred_token_std, desired_token_standard)
+            if existing_or_inferred_token_std == desired_token_standard =>
+        {
+            Ok(())
+        }
         _ => Err(MetadataError::InvalidTokenStandard.into()),
     }
 }

@@ -119,6 +119,11 @@ fn transfer_v1(program_id: &Pubkey, ctx: Context<Transfer>, args: TransferArgs) 
         assert_owned_by(authorization_rules, &mpl_token_auth_rules::ID)?;
     }
 
+    // If we are self-transferring, we are done.
+    if ctx.accounts.destination_info.key == ctx.accounts.token_info.key {
+        return Ok(());
+    }
+
     // Deserialize metadata.
     let metadata = Metadata::from_account_info(ctx.accounts.metadata_info)?;
 

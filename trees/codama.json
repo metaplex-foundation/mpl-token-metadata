@@ -33229,6 +33229,15 @@
         "docs": [
           "ConditionsForClosingNotMet: Conditions for closing not met"
         ]
+      },
+      {
+        "kind": "errorNode",
+        "name": "masterEditionIsNotMutable",
+        "code": 203,
+        "message": "Master edition is not mutable",
+        "docs": [
+          "MasterEditionIsNotMutable: Master edition is not mutable"
+        ]
       }
     ]
   },

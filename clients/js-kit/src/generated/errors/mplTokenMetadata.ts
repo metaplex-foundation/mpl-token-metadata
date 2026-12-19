@@ -420,6 +420,8 @@ export const MPL_TOKEN_METADATA_ERROR__INVALID_EDITION_ACCOUNT_LENGTH = 0xc8; //
 export const MPL_TOKEN_METADATA_ERROR__ACCOUNT_ALREADY_RESIZED = 0xc9; // 201
 /** ConditionsForClosingNotMet: Conditions for closing not met */
 export const MPL_TOKEN_METADATA_ERROR__CONDITIONS_FOR_CLOSING_NOT_MET = 0xca; // 202
+/** MasterEditionIsNotMutable: Master edition is not mutable */
+export const MPL_TOKEN_METADATA_ERROR__MASTER_EDITION_IS_NOT_MUTABLE = 0xcb; // 203
 
 export type MplTokenMetadataError =
   | typeof MPL_TOKEN_METADATA_ERROR__ACCOUNT_ALREADY_RESIZED
@@ -533,6 +535,7 @@ export type MplTokenMetadataError =
   | typeof MPL_TOKEN_METADATA_ERROR__KEY_MISMATCH
   | typeof MPL_TOKEN_METADATA_ERROR__LOCKED_TOKEN
   | typeof MPL_TOKEN_METADATA_ERROR__MASTER_EDITION_HAS_PRINTS
+  | typeof MPL_TOKEN_METADATA_ERROR__MASTER_EDITION_IS_NOT_MUTABLE
   | typeof MPL_TOKEN_METADATA_ERROR__MASTER_RECORD_MISMATCH
   | typeof MPL_TOKEN_METADATA_ERROR__MAX_EDITIONS_MINTED_ALREADY
   | typeof MPL_TOKEN_METADATA_ERROR__MINT_IS_NOT_SIGNER
@@ -742,6 +745,7 @@ if (process.env.NODE_ENV !== 'production') {
     [MPL_TOKEN_METADATA_ERROR__KEY_MISMATCH]: `Public key does not match expected value`,
     [MPL_TOKEN_METADATA_ERROR__LOCKED_TOKEN]: `Token is locked`,
     [MPL_TOKEN_METADATA_ERROR__MASTER_EDITION_HAS_PRINTS]: `This Master Edition has existing prints`,
+    [MPL_TOKEN_METADATA_ERROR__MASTER_EDITION_IS_NOT_MUTABLE]: `Master edition is not mutable`,
     [MPL_TOKEN_METADATA_ERROR__MASTER_RECORD_MISMATCH]: ``,
     [MPL_TOKEN_METADATA_ERROR__MAX_EDITIONS_MINTED_ALREADY]: ``,
     [MPL_TOKEN_METADATA_ERROR__MINT_IS_NOT_SIGNER]: `Mint needs to be signer to initialize the account`,

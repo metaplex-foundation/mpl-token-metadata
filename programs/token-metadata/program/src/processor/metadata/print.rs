@@ -213,7 +213,6 @@ fn print_logic<'a>(
         if matches!(
             master_metadata.token_standard,
             Some(TokenStandard::ProgrammableNonFungible)
-                | Some(TokenStandard::ProgrammableNonFungibleEdition)
         ) {
             if let COption::Some(close_authority) = token.close_authority {
                 // the close authority must match the edition if there is one set
