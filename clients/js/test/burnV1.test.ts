@@ -52,6 +52,34 @@ test('it can burn a NonFungible', async (t) => {
   t.true(await umi.rpc.accountExists(mint));
 });
 
+test('it cannot burn a NonFungible while passing in the wrong master edition account', async (t) => {
+  // Given a NonFungible.
+  const umi = await createUmi();
+  const owner = generateSigner(umi);
+  const { publicKey: mint } = await createDigitalAssetWithToken(umi, {
+    tokenOwner: owner.publicKey,
+  });
+  const { publicKey: wrongMint } = await createDigitalAssetWithToken(umi, {
+    tokenOwner: owner.publicKey,
+  });
+  const wrongDa = await fetchDigitalAssetWithAssociatedToken(
+    umi,
+    wrongMint,
+    owner.publicKey
+  );
+
+  // When the owner burns the asset.
+  const result = burnV1(umi, {
+    mint,
+    edition: wrongDa.edition!.publicKey,
+    authority: owner,
+    tokenOwner: owner.publicKey,
+    tokenStandard: TokenStandard.NonFungible,
+  }).sendAndConfirm(umi);
+
+  await t.throwsAsync(result, { name: 'DerivedKeyInvalid' });
+});
+
 test('it can burn a ProgrammableNonFungible', async (t) => {
   // Given a ProgrammableNonFungible.
   const umi = await createUmi();
@@ -89,6 +117,36 @@ test('it can burn a ProgrammableNonFungible', async (t) => {
 
   // But the mint account still exists.
   t.true(await umi.rpc.accountExists(mint));
+});
+
+test('it cannot burn a ProgrammableNonFungible while passing in the wrong edition account', async (t) => {
+  // Given a ProgrammableNonFungible.
+  const umi = await createUmi();
+  const owner = generateSigner(umi);
+  const { publicKey: mint } = await createDigitalAssetWithToken(umi, {
+    tokenStandard: TokenStandard.ProgrammableNonFungible,
+    tokenOwner: owner.publicKey,
+  });
+  const { publicKey: wrongMint } = await createDigitalAssetWithToken(umi, {
+    tokenStandard: TokenStandard.ProgrammableNonFungible,
+    tokenOwner: owner.publicKey,
+  });
+  const wrongDa = await fetchDigitalAssetWithAssociatedToken(
+    umi,
+    wrongMint,
+    owner.publicKey
+  );
+
+  // When the owner burns the asset.
+  const result = burnV1(umi, {
+    mint,
+    edition: wrongDa.edition!.publicKey,
+    authority: owner,
+    tokenOwner: owner.publicKey,
+    tokenStandard: TokenStandard.ProgrammableNonFungible,
+  }).sendAndConfirm(umi);
+
+  await t.throwsAsync(result, { name: 'DerivedKeyInvalid' });
 });
 
 FUNGIBLE_TOKEN_STANDARDS.forEach((tokenStandard) => {

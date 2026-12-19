@@ -51,6 +51,10 @@ mod bump_seed_migration {
             )
             .await
             .unwrap();
+
+        let test_me = MasterEditionV2::new(&test_metadata);
+        test_me.create_v3(&mut context, Some(0)).await.unwrap();
+
         let use_authority_account = Keypair::new();
         let (record, record_bump) = find_use_authority_account(
             &test_metadata.mint.pubkey(),

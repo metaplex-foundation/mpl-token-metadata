@@ -620,6 +620,9 @@ pub enum MplTokenMetadataError {
     /// 202 (0xCA) - Conditions for closing not met
     #[error("Conditions for closing not met")]
     ConditionsForClosingNotMet,
+    /// 203 (0xCB) - Master edition is not mutable
+    #[error("Master edition is not mutable")]
+    MasterEditionIsNotMutable,
 }
 
 impl From<MplTokenMetadataError> for ProgramError {
@@ -835,6 +838,7 @@ impl TryFrom<u32> for MplTokenMetadataError {
             200 => Ok(MplTokenMetadataError::InvalidEditionAccountLength),
             201 => Ok(MplTokenMetadataError::AccountAlreadyResized),
             202 => Ok(MplTokenMetadataError::ConditionsForClosingNotMet),
+            203 => Ok(MplTokenMetadataError::MasterEditionIsNotMutable),
             _ => Err(ProgramError::InvalidArgument),
         }
     }
@@ -1046,6 +1050,7 @@ impl ToStr for MplTokenMetadataError {
                             MplTokenMetadataError::InvalidEditionAccountLength => "Edition account has an invalid length",
                             MplTokenMetadataError::AccountAlreadyResized => "Account has already been resized",
                             MplTokenMetadataError::ConditionsForClosingNotMet => "Conditions for closing not met",
+                            MplTokenMetadataError::MasterEditionIsNotMutable => "Master edition is not mutable",
                     }
     }
 }

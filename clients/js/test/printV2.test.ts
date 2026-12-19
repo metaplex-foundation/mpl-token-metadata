@@ -723,3 +723,44 @@ test('it cannot thaw the token on a pNFT Edition', async (t) => {
   // Then we expect a program error.
   await t.throwsAsync(result, { name: 'InvalidTokenStandard' });
 });
+
+test('it cannot delegate the authority to print a new edition of a Fungible', async (t) => {
+  // Given an existing master edition asset.
+  const umi = await createUmi();
+  const originalOwner = generateSigner(umi);
+  const delegate = generateSigner(umi);
+  umi.rpc.airdrop(delegate.publicKey, sol(1));
+  const originalMint = await createDigitalAssetWithToken(umi, {
+    name: 'My Fungible',
+    symbol: 'MF',
+    uri: 'https://example.com/fungible.json',
+    sellerFeeBasisPoints: percentAmount(5.42),
+    tokenOwner: originalOwner.publicKey,
+    printSupply: printSupply('Limited', [10]),
+    tokenStandard: TokenStandard.Fungible,
+  });
+
+  const holderDelegateRecord = findHolderDelegateRecordPda(umi, {
+    mint: originalMint.publicKey,
+    delegateRole: 'print_delegate',
+    owner: originalOwner.publicKey,
+    delegate: delegate.publicKey,
+  });
+
+  const digitalAssetWithToken = await fetchDigitalAssetWithAssociatedToken(
+    umi,
+    originalMint.publicKey,
+    originalOwner.publicKey
+  );
+
+  const result = delegatePrintDelegateV1(umi, {
+    delegate: delegate.publicKey,
+    mint: originalMint.publicKey,
+    tokenStandard: TokenStandard.Fungible,
+    token: digitalAssetWithToken.token.publicKey,
+    authority: originalOwner,
+    delegateRecord: holderDelegateRecord[0],
+  }).sendAndConfirm(umi);
+
+  await t.throwsAsync(result, { name: 'InvalidTokenStandard' });
+});

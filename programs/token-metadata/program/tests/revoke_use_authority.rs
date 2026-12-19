@@ -42,6 +42,9 @@ mod revoke_use_authority {
             .await
             .unwrap();
 
+        let test_me = MasterEditionV2::new(&test_meta);
+        test_me.create_v3(&mut context, Some(0)).await.unwrap();
+
         let (record, _) =
             find_use_authority_account(&test_meta.mint.pubkey(), &use_authority.pubkey());
         let (burner, _) = find_program_as_burner_account();

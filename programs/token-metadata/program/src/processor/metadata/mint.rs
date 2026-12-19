@@ -151,7 +151,6 @@ pub fn mint_v1(program_id: &Pubkey, ctx: Context<Mint>, args: MintArgs) -> Progr
         if matches!(
             metadata.token_standard,
             Some(TokenStandard::ProgrammableNonFungible)
-                | Some(TokenStandard::ProgrammableNonFungibleEdition)
         ) {
             if let COption::Some(close_authority) = token.close_authority {
                 // the close authority must match the master edition if there is one set

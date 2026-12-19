@@ -5,7 +5,10 @@ use crate::{
     assertions::{assert_initialized, assert_owned_by},
     error::MetadataError,
     processor::all_account_infos,
-    state::{Key, MasterEditionV1, MasterEditionV2, TokenMetadataAccount},
+    state::{
+        Key, MasterEditionV1, MasterEditionV2, TokenMetadataAccount,
+        MASTER_EDITION_FEE_FLAG_OFFSET, MASTER_EDITION_TOKEN_STANDARD_OFFSET,
+    },
     utils::SPL_TOKEN_ID,
 };
 
@@ -43,6 +46,7 @@ pub fn process_convert_master_edition_v1_to_v2(
         return Err(MetadataError::OneTimeAuthMintSupplyMustBeZeroForConversion.into());
     }
 
+    let len = master_edition_info.data_len();
     borsh::to_writer(
         &mut master_edition_info.try_borrow_mut_data()?[..],
         &MasterEditionV2 {
@@ -51,6 +55,10 @@ pub fn process_convert_master_edition_v1_to_v2(
             max_supply: master_edition.max_supply,
         },
     )?;
+
+    let mut master_edition_info_data = master_edition_info.try_borrow_mut_data()?;
+    master_edition_info_data[len - MASTER_EDITION_FEE_FLAG_OFFSET] = 0;
+    master_edition_info_data[len - MASTER_EDITION_TOKEN_STANDARD_OFFSET] = 0;
 
     Ok(())
 }

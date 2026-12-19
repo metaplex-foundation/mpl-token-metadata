@@ -799,6 +799,10 @@ pub enum MetadataError {
     /// 202
     #[error("Conditions for closing not met")]
     ConditionsForClosingNotMet,
+
+    /// 203
+    #[error("Master edition is not mutable")]
+    MasterEditionIsNotMutable,
 }
 
 impl PrintProgramError for MetadataError {
